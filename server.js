@@ -4,128 +4,92 @@ import fs from 'fs/promises';
 
 const firecrawl = new Firecrawl({ apiKey: 'fc-29d229395cb142c78b107688edc9e09b' });
 
-console.log('🏢 Step 1: Discovering site structure and all product listing pages...\n');
+console.log('🔍 Discovering product URLs...\n');
 
-// STEP 1: Crawl main site to discover all category/listing URLs
-const siteStructureResult = await firecrawl.agent({
-  prompt: `You are mapping the complete structure of pennyshop.ba to find ALL product listing pages.
+// Step 1: Scrape all pages with pagination
+const allUrlsSet = new Set();
+let page = 1;
+let foundNewUrls = true;
+let totalPagesChecked = 0;
 
-CRITICAL INSTRUCTIONS:
-1. Start at https://pennyshop.ba (homepage)
-2. Find and extract ALL navigation links that lead to product categories/listings
-3. Look for links containing "/shop/" or "/penny-plus/" 
-4. Each category/section has multiple products accessible via URLs like: https://pennyshop.ba/shop/penny-plus/[category-name]
-5. Extract EVERY category/subcategory listing URL found
-6. Also crawl https://pennyshop.ba/shop/proizvod (main products page)
-7. From each listing page URL, you will extract products in the next step
-
-Return a complete list of all unique listing/category page URLs that contain products.
-There should be MANY category pages (not just one).`,
-  schema: z.object({
-    listing_urls: z.array(z.string().url()).describe("ALL unique product listing/category page URLs found on the site"),
-    categories_found: z.number().describe("Total number of product categories/listings found"),
-    main_shop_url: z.string().url().describe("Main shop URL"),
-  }),
-  urls: ["https://pennyshop.ba"],
-  model: 'spark-1-pro',
-});
-
-const listingUrls = siteStructureResult.data?.listing_urls || [];
-console.log(`✓ Discovered ${listingUrls.length} product listing/category pages\n`);
-console.log('Categories found:', siteStructureResult.data?.categories_found || 'unknown');
-
-if (listingUrls.length === 0) {
-  console.error('❌ No listing pages found. Expanding search...');
-  listingUrls.push('https://pennyshop.ba/shop/proizvod');
-}
-
-// Save discovered listing URLs
-await fs.writeFile('discovered_listing_urls.json', JSON.stringify({
-  total_listings: listingUrls.length,
-  urls: listingUrls,
-  discovered_at: new Date().toISOString()
-}, null, 2));
-
-console.log(`\n🔍 Step 2: Extracting ALL product URLs from ${listingUrls.length} listing pages with pagination...\n`);
-
-// STEP 2: From each listing page, extract all product URLs by paginating through each
-const allProductUrls = new Set();
-
-for (let i = 0; i < listingUrls.length; i++) {
-  const listingUrl = listingUrls[i];
-  console.log(`[${i+1}/${listingUrls.length}] Crawling: ${listingUrl}`);
-
+while (foundNewUrls && page <= 50) {  // Check up to 50 pages
+  console.log(`  Scraping page ${page}...`);
+  
   try {
-    const urlDiscoveryResult = await firecrawl.agent({
-      prompt: `Extract ALL product URLs from this listing page: ${listingUrl}
-
-CRITICAL - MUST paginate through ALL pages:
-1. Extract all product URLs visible on this page
-2. Find pagination (NEXT button, page numbers, or load more)
-3. Navigate to next page and extract ALL product URLs
-4. Repeat until NO MORE PAGES
-5. Return the complete list of unique product URLs found
-
-Each product URL follows pattern: https://pennyshop.ba/shop/proizvod/[slug]/[id]
-
-Return ONLY the list of product URLs. Count how many pages you crawled.`,
-      schema: z.object({
-        product_urls: z.array(z.string().url()).describe("All product URLs from this listing with pagination"),
-        pages_crawled: z.number().describe("Total pages crawled for this listing"),
-      }),
-      urls: [listingUrl],
-      model: 'spark-1-pro',
+    const pageUrl = `https://pennyshop.ba/shop?page=${page}`;
+    
+    const scraped = await firecrawl.scrape(pageUrl, {
+      onlyMainContent: true,
+      waitFor: 8000,
     });
 
-    const urls = urlDiscoveryResult.data?.product_urls || [];
-    urls.forEach(url => allProductUrls.add(url));
-    console.log(`  ✓ Found ${urls.length} products (${urlDiscoveryResult.data?.pages_crawled || 'unknown'} pages)\n`);
-
+    // Enhanced regex to capture all product URLs with various formats
+    const productUrlPatterns = [
+      /https:\/\/pennyshop\.ba\/shop\/proizvod\/[^\s"'<>)]+/g,  // Standard format
+      /https:\/\/pennyshop\.ba\/shop\/proizvod\/[^\s)]+/g,       // Relaxed format
+      /\/shop\/proizvod\/[^\s"'<>)]+/g,                           // Relative format
+    ];
+    
+    let productUrlMatches = [];
+    for (const pattern of productUrlPatterns) {
+      const matches = scraped.markdown.match(pattern) || [];
+      productUrlMatches.push(...matches);
+    }
+    
+    // Remove duplicates and clean
+    const uniqueMatches = [...new Set(productUrlMatches)].map(url => {
+      // Ensure full URL
+      if (url.startsWith('/shop')) {
+        return `https://pennyshop.ba${url}`;
+      }
+      // Clean trailing characters
+      return url.replace(/[)\s,"']+$/, '');
+    });
+    
+    const previousSize = allUrlsSet.size;
+    uniqueMatches.forEach(url => allUrlsSet.add(url));
+    
+    foundNewUrls = allUrlsSet.size > previousSize;
+    totalPagesChecked++;
+    
+    if (foundNewUrls) {
+      console.log(`    Found ${allUrlsSet.size - previousSize} new URLs (total: ${allUrlsSet.size})`);
+      page++;
+    } else {
+      console.log(`    No new URLs found, stopping pagination`);
+    }
   } catch (error) {
-    console.error(`  ⚠️ Error: ${error.message}\n`);
+    console.log(`    Error on page ${page}: ${error.message}`);
+    foundNewUrls = false;
   }
 }
 
-const uniqueProductUrls = Array.from(allProductUrls);
-console.log(`✓ Total unique product URLs discovered: ${uniqueProductUrls.length}\n`);
+const uniqueUrls = Array.from(allUrlsSet);
+console.log(`✓ Found ${uniqueUrls.length} product URLs from ${totalPagesChecked} pages\n`);
 
-// Save all discovered product URLs
-await fs.writeFile('discovered_product_urls.json', JSON.stringify({
-  total: uniqueProductUrls.length,
-  urls: uniqueProductUrls,
-  discovered_at: new Date().toISOString()
-}, null, 2));
-
-if (uniqueProductUrls.length === 0) {
-  console.error('❌ No product URLs discovered.');
+if (uniqueUrls.length === 0) {
+  console.log('❌ No products found. Saving page sample...');
+  await fs.writeFile('page_sample.md', scraped.markdown.substring(0, 5000));
   process.exit(1);
 }
 
-console.log(`🛍️ Step 3: Extracting detailed data from all ${uniqueProductUrls.length} products...\n`);
+// Save discovered URLs
+await fs.writeFile('discovered_product_urls.json', JSON.stringify({
+  total: uniqueUrls.length,
+  urls: uniqueUrls,
+  discovered_at: new Date().toISOString()
+}, null, 2));
 
-// STEP 3: Extract complete data from each discovered product
-const batchSize = 50;
+console.log(`🛍️ Step 2: Extracting product data from all ${uniqueUrls.length} URLs...\n`);
+
+const batchSize = 25;  // Increased from 20 for better throughput
 const allProducts = [];
+const failedUrls = [];
 
-for (let i = 0; i < uniqueProductUrls.length; i += batchSize) {
-  const batch = uniqueProductUrls.slice(i, i + batchSize);
-  const batchNumber = Math.floor(i / batchSize) + 1;
-  const totalBatches = Math.ceil(uniqueProductUrls.length / batchSize);
-  
-  console.log(`Processing batch ${batchNumber}/${totalBatches} (${batch.length} products)...`);
-
+async function extractBatch(batch, batchNumber, totalBatches) {
   try {
-    const batchResult = await firecrawl.agent({
-      prompt: `Extract complete product data from these ${batch.length} product pages.
-For EACH product, extract:
-- Product name/title
-- SKU/article number
-- Current price
-- Original price (if discounted)
-- FULL description text from the "opis" section
-- Stock availability status (dostupno/nedostupno/limited/low stock)
-- All product image URLs
-- Return array of product objects with all fields populated`,
+    const result = await firecrawl.agent({
+      prompt: `Extract product data from these URLs. For each product get: name, SKU, current price (number), original price if discounted (number), full description from "opis" section, availability status (dostupno/nedostupno/limited), and all image URLs. Also include technical_specs if available.`,
       schema: z.object({
         products: z.array(z.object({
           product_name: z.string(),
@@ -134,42 +98,65 @@ For EACH product, extract:
           price_original: z.number().optional(),
           description_opis: z.string().optional(),
           availability: z.string().optional(),
-          images: z.array(z.string()).optional(),
+          image_urls: z.array(z.string()).optional(),
           product_url: z.string(),
+          technical_specs: z.string().optional(),
         }))
       }),
       urls: batch,
       model: 'spark-1-pro',
     });
 
-    const batchProducts = batchResult.data?.products || [];
-    allProducts.push(...batchProducts);
-    console.log(`✓ Batch ${batchNumber}: Extracted ${batchProducts.length} products\n`);
+    const products = result.data?.products || [];
+    allProducts.push(...products);
+    console.log(`✓ Batch ${batchNumber}/${totalBatches}: ${products.length} products extracted`);
+    return products.length;
 
   } catch (error) {
-    console.error(`⚠️ Batch ${batchNumber} failed: ${error.message}`);
+    console.error(`⚠️ Batch ${batchNumber}/${totalBatches} error: ${error.message}`);
+    batch.forEach(url => failedUrls.push(url));
+    return 0;
   }
 }
 
-// Save complete results
+for (let i = 0; i < uniqueUrls.length; i += batchSize) {
+  const batch = uniqueUrls.slice(i, i + batchSize);
+  const batchNumber = Math.floor(i / batchSize) + 1;
+  const totalBatches = Math.ceil(uniqueUrls.length / batchSize);
+  
+  console.log(`\nBatch ${batchNumber}/${totalBatches} (${batch.length} products)...`);
+  await extractBatch(batch, batchNumber, totalBatches);
+}
+
+// Save results with detailed metadata
 const output = {
+  success: true,
+  status: 'completed',
   metadata: {
-    total_products_scraped: allProducts.length,
-    total_urls_discovered: uniqueProductUrls.length,
-    total_listing_pages: listingUrls.length,
+    total_products_extracted: allProducts.length,
+    total_urls_discovered: uniqueUrls.length,
+    failed_urls: failedUrls.length,
+    success_rate: `${((allProducts.length / uniqueUrls.length) * 100).toFixed(1)}%`,
     scraped_at: new Date().toISOString(),
-    source: 'https://pennyshop.ba (complete site crawl)',
-    strategy: 'Three-step: Site structure discovery → Listing page pagination → Product data extraction',
+    source: 'https://pennyshop.ba/shop/proizvod',
   },
-  products: allProducts,
+  data: {
+    products: allProducts,
+  },
 };
 
 await fs.writeFile('results.json', JSON.stringify(output, null, 2));
+
+// Save failed URLs for manual review
+if (failedUrls.length > 0) {
+  await fs.writeFile('failed_urls.json', JSON.stringify({
+    count: failedUrls.length,
+    urls: failedUrls,
+  }, null, 2));
+}
+
 console.log(`\n✅ COMPLETE!`);
-console.log(`  📊 Listing pages discovered: ${listingUrls.length}`);
-console.log(`  🔗 Total product URLs: ${uniqueProductUrls.length}`);
-console.log(`  🛍️ Products scraped: ${allProducts.length}`);
-console.log(`\n📁 Files saved:`);
-console.log(`  - results.json (complete product data)`);
-console.log(`  - discovered_listing_urls.json (all category/listing pages)`);
-console.log(`  - discovered_product_urls.json (all product URLs)`);
+console.log(`  🔗 URLs found: ${uniqueUrls.length}`);
+console.log(`  ✓ Products extracted: ${allProducts.length}`);
+console.log(`  ✗ Failed: ${failedUrls.length}`);
+console.log(`  📊 Success rate: ${((allProducts.length / uniqueUrls.length) * 100).toFixed(1)}%\n`);

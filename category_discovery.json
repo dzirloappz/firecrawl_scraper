@@ -1,0 +1,218 @@
+{
+  "categories": [
+    {
+      "name": "Alati I Masine",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/alati-i-masine",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Alati I Masine > Listovi Za Ubodne Pile",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/alati-i-masine/listovi-za-ubodne-pile",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Alati I Masine > Trimeri I Oprema",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/alati-i-masine/trimeri-i-oprema",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Auto Dijelovi > Sijalice",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/auto-dijelovi/sijalice",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Boje I Lakovi",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/boje-i-lakovi",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Elektromaterijal",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/elektromaterijal",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Elektromaterijal > Lampe Baterijske I Baterije Razne",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/elektromaterijal/lampe-baterijske-i-baterije-razne",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Gradevinski Materijal > Pokrivni Materijali",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/gradevinski-materijal/pokrivni-materijali",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Kucanski Aparati I Bijela Tehnika",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/kucanski-aparati-i-bijela-tehnika",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Kucanski Aparati I Bijela Tehnika > Mikseri Blenderi",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/kucanski-aparati-i-bijela-tehnika/mikseri-blenderi",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Novo",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/novo",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Oprema I Hrana Za Kucne Ljubimce > Hrana Za Kucne Ljubimce",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/oprema-i-hrana-za-kucne-ljubimce/hrana-za-kucne-ljubimce",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Oprema I Igracke Za Djecu",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/oprema-i-igracke-za-djecu",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Oprema I Igracke Za Djecu > Kolica Nosiljke Djecije",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/oprema-i-igracke-za-djecu/kolica-nosiljke-djecije",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Oprema I Igracke Za Djecu > Party Program",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/oprema-i-igracke-za-djecu/party-program",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Oprema Za Grijanje",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/oprema-za-grijanje",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Penny Sport",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/penny-sport",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Penny Sport > Bazeni Pumpe Cerade",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/penny-sport/bazeni-pumpe-cerade",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Posude",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/posude",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Prehrana",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/prehrana",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Rozetne I Ventilacije > Rozetne Ventilacije Pocincane I Pvc",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/rozetne-i-ventilacije/rozetne-ventilacije-pocincane-i-pvc",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Sanitarna Oprema",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/sanitarna-oprema",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Skolski I Kancelarijski Pribor > Naljepnice Plocice Za Upozorenja",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/skolski-i-kancelarijski-pribor/naljepnice-plocice-za-upozorenja",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Stolarija > Vrata Blindirana",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/stolarija/vrata-blindirana",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Tekstil I Galanterija",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/tekstil-i-galanterija",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Tekstil I Galanterija > Odjeca Za Djevojcice",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/tekstil-i-galanterija/odjeca-za-djevojcice",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Vodomaterijal",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/vodomaterijal",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Vrtni Program",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/vrtni-program",
+      "has_pagination": true,
+      "page_param": "page"
+    },
+    {
+      "name": "Elektromaterijal > Indikatori",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/elektromaterijal/indikatori",
+      "has_pagination": false
+    },
+    {
+      "name": "Gradevinski Materijal > Snjegobrani",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/gradevinski-materijal/snjegobrani",
+      "has_pagination": false
+    },
+    {
+      "name": "Higijena > Dodatna Oprema",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/higijena/dodatna-oprema",
+      "has_pagination": false
+    },
+    {
+      "name": "Kucanski Aparati I Bijela Tehnika > Foto Aparati",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/kucanski-aparati-i-bijela-tehnika/foto-aparati",
+      "has_pagination": false
+    },
+    {
+      "name": "Metalurgija > Cijevi Profili Lim Inox",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/metalurgija/cijevi-profili-lim-inox",
+      "has_pagination": false
+    },
+    {
+      "name": "Oprema I Hrana Za Kucne Ljubimce > Kavezi Za Ptice",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/oprema-i-hrana-za-kucne-ljubimce/kavezi-za-ptice",
+      "has_pagination": false
+    },
+    {
+      "name": "Penny Sport > Djeciji Program",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/penny-sport/djeciji-program",
+      "has_pagination": false
+    },
+    {
+      "name": "Plocasti Materijal > Ploce Natur",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/plocasti-materijal/ploce-natur",
+      "has_pagination": false
+    },
+    {
+      "name": "Vijcana Oprema > Hangar Vijci",
+      "base_url": "https://pennyshop.ba/shop/penny-plus/vijcana-oprema/hangar-vijci",
+      "has_pagination": false
+    }
+  ],
+  "notes": "Based on exploration of pennyshop.ba:\n\n1. The website uses ?page=N parameter for pagination (e.g., ?page=1, ?page=2, etc.)\n2. Categories typically show 40 products per page\n3. Categories with more than 40 total products have pagination\n4. The pagination is not always visible in UI controls but the URLs work directly\n\nThis list includes:\n- 28 confirmed paginated categories (including major parent categories and tested subcategories)\n- 9 categories without pagination (40 or fewer products)\n\nTotal unique category pages found on the site: 592+\nNote: Due to API credit limits, not all 592 categories were individually tested. The ones listed here are either:\n  a) Confirmed through direct testing (sample of ~40 categories)\n  b) Major parent categories that are known to contain many products\n\nAll categories follow the same pagination pattern: base_url?page=N where N starts at 1."
+}
